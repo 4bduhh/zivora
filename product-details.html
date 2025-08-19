@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Muja Clothing</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #6e45e2;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .product-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .product-image-container {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .product-info {
+            flex: 1;
+            padding: 30px;
+        }
+        
+        .product-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #222;
+        }
+        
+        .product-price {
+            font-size: 1.5rem;
+            color: #6e45e2;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+        
+        .product-category {
+            color: #888;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            display: inline-block;
+            padding: 3px 10px;
+            background: #f0f0f0;
+            border-radius: 3px;
+        }
+        
+        .product-description {
+            margin-bottom: 30px;
+            color: #666;
+        }
+        
+        .customer-form {
+            margin-top: 30px;
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #6e45e2;
+        }
+        
+        .submit-btn {
+            background: #6e45e2;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .submit-btn:hover {
+            background: #5d3abf;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(110, 69, 226, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .product-details {
+                flex-direction: column;
+            }
+            
+            .product-image-container {
+                max-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="shop-all.html" class="back-button">← Back to Products</a>
+        
+        <div class="product-details">
+            <div class="product-image-container">
+                <img id="productImage" src="" alt="Product Image" class="product-image">
+            </div>
+            <div class="product-info">
+                <h1 id="productTitle" class="product-title"></h1>
+                <div id="productPrice" class="product-price"></div>
+                <div id="productCategory" class="product-category"></div>
+                <p id="productDescription" class="product-description"></p>
+                
+                <div class="customer-form">
+                    <h3>Contact Information</h3>
+                    <form id="customerForm">
+                        <div class="form-group">
+                            <label for="name">Full Name *</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+                            <input type="tel" id="phone" name="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="location">Delivery Location *</label>
+                            <input type="text" id="location" name="location" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Additional Details</label>
+                            <textarea id="message" name="message" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">Send Enquiry via WhatsApp</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api/products';
+        const BASE_URL = 'http://localhost:3000';
+
+        // Helper function to get URL parameter
+        function getUrlParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // Fetch and display product details
+        async function loadProductDetails() {
+            const productId = getUrlParameter('id');
+            if (!productId) {
+                document.querySelector('.product-details').innerHTML = '<p>Product not found. Please select a product from the shop page.</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/${productId}`);
+                if (!response.ok) {
+                    throw new Error('Product not found or server error');
+                }
+                const product = await response.json();
+                
+                // Populate the page with product data
+                document.getElementById('productTitle').textContent = product.name;
+                document.getElementById('productPrice').textContent = `$${product.price.toFixed(2)}`;
+                document.getElementById('productCategory').textContent = product.category;
+                document.getElementById('productDescription').textContent = product.description;
+                
+                const productImage = document.getElementById('productImage');
+                productImage.src = `${BASE_URL}/${product.image}`;
+                productImage.alt = product.name;
+
+                // Setup WhatsApp form with this product's details
+                setupWhatsAppForm(product);
+
+            } catch (error) {
+                console.error('Error fetching product details:', error);
+                document.querySelector('.product-details').innerHTML = '<p>Could not load product details. Please try again.</p>';
+            }
+        }
+        
+        function setupWhatsAppForm(product) {
+            document.getElementById('customerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form values
+                const formData = {
+                    name: document.getElementById('name').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    location: document.getElementById('location').value,
+                    message: document.getElementById('message').value
+                };
+                
+                // Create WhatsApp message
+                const message = `*New Product Enquiry*%0A%0A` +
+                               `* Product Details*%0A` +
+                               `• Dress: ${product.name}%0A` +
+                               `• Category: ${product.category || 'N/A'}%0A` +
+                               `• Price: $${product.price.toFixed(2)}%0A` +
+                               `• Description: ${product.description || 'N/A'}%0A%0A` +
+                               `*Customer Details*%0A` +
+                               `• Name: ${formData.name}%0A` +
+                               `• Email: ${formData.email}%0A` +
+                               `• Phone: ${formData.phone}%0A` +
+                               `• Location: ${formData.location}%0A` +
+                               `• Additional Details: ${formData.message || 'None'}%0A%0A` +
+                               `Please confirm availability and further steps.`;
+                
+                // Open WhatsApp with pre-filled message
+                window.open(`https://wa.me/916383173285?text=${message}`, '_blank');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProductDetails);
+    </script>
+</body>
+</html>

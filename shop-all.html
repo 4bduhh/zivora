@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop All - Muja Clothing</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            overflow-x: hidden;
+            position: relative;
+            padding-top: 80px;
+        }
+        
+        /* Butterfly Animation */
+        .butterfly {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0;
+            animation: floatButterfly 25s linear infinite;
+        }
+        
+        .butterfly::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50,10 C70,30 80,50 80,70 C80,90 60,80 50,60 C40,80 20,90 20,70 C20,50 30,30 50,10 Z" fill="%236e45e2" opacity="0.8"/></svg>') no-repeat center center;
+            background-size: contain;
+            animation: flapWings 0.2s steps(2) infinite;
+        }
+        
+        @keyframes floatButterfly {
+            0% {
+                transform: translate(0, 0) scale(0.8) rotate(0deg);
+                opacity: 0;
+            }
+            5% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(calc(100vw - 100px), calc(100vh - 100px)) scale(1.2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes flapWings {
+            0% { transform: scaleY(1); }
+            100% { transform: scaleY(0.6); }
+        }
+        
+        .container {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        /* Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+        
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .page-title:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, #6e45e2, #89d4cf);
+        }
+        
+        /* Filter Buttons */
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .filter-buttons a {
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .filter-btn {
+            padding: 8px 20px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        
+        .filter-btn.active, .filter-btn:hover {
+            background: #6e45e2;
+            color: white;
+            border-color: #6e45e2;
+        }
+        
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(110, 69, 226, 0.9);
+            color: white;
+            padding: 3px 12px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            z-index: 2;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .category-header {
+            grid-column: 1 / -1;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin: 30px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            color: #333;
+        }
+        
+        .product-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin: 8px 0 15px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-height: 42px;
+        }
+        
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-image-container {
+            position: relative;
+            width: 100%;
+            padding-top: 125%; /* 4:3 aspect ratio */
+            overflow: hidden;
+        }
+        
+        .product-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+        
+        .product-info {
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .product-category {
+            color: #6e45e2;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .product-title {
+            font-size: 1rem;
+            margin: 5px 0;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .product-price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #222;
+            margin: 10px 0;
+        }
+        
+        .view-details-btn {
+            display: block;
+            background: #6e45e2;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: 500;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+        
+        .view-details-btn:hover {
+            background: #5d3abf;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(110, 69, 226, 0.3);
+            color: white;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 20px;
+            }
+            
+            .filter-buttons {
+                gap: 10px;
+                padding: 0 10px;
+                overflow-x: auto;
+                white-space: nowrap;
+                scroll-behavior: smooth;
+                padding-bottom: 10px;
+                margin: 0 -10px 20px;
+            }
+            
+            .filter-buttons::-webkit-scrollbar {
+                display: none;
+            }
+            
+            .filter-btn {
+                padding: 6px 15px;
+                font-size: 0.8rem;
+                display: inline-block;
+                white-space: nowrap;
+            }
+            
+            .category-header {
+                font-size: 1.5rem;
+                margin: 20px 0 15px;
+                padding: 0 10px 10px;
+            }
+            
+            .product-info {
+                padding: 12px;
+            }
+            
+            .product-title {
+                font-size: 0.95rem;
+                margin: 5px 0;
+            }
+            
+            .product-price {
+                font-size: 1rem;
+                margin: 8px 0;
+            }
+            
+            .add-to-cart {
+                padding: 8px;
+                font-size: 0.85rem;
+            }
+        }
+        
+        /* ===== Custom Header Bar & Navigation ===== */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255,255,255,0.97);
+            box-shadow: 0 2px 12px rgba(110, 69, 226, 0.07);
+            z-index: 1002;
+            transition: background 0.3s, box-shadow 0.3s, padding 0.3s;
+        }
+        .header .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 64px;
+        }
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #6e45e2;
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .logo:hover {
+            color: #89d4cf;
+        }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .nav-link {
+            color: #333;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            text-decoration: none;
+            padding: 5px 0;
+            position: relative;
+            transition: color 0.3s;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -2px;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #6e45e2, #89d4cf);
+            transition: width 0.3s;
+        }
+        .nav-link:hover,
+        .nav-link.active {
+            color: #6e45e2;
+        }
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        /* Hamburger menu for mobile */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            z-index: 1003;
+        }
+        .bar {
+            width: 100%;
+            height: 3px;
+            background: #6e45e2;
+            margin: 4px 0;
+            border-radius: 2px;
+            transition: 0.3s;
+        }
+        /* Responsive styles */
+        @media (max-width: 900px) {
+            .nav-links {
+                gap: 18px;
+            }
+        }
+        @media (max-width: 768px) {
+            .header .container {
+                padding: 0 10px;
+            }
+            .navbar {
+                min-height: 54px;
+            }
+            .menu-toggle {
+                display: flex;
+            }
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100vw;
+                height: 100vh;
+                width: 220px;
+                background: #fff;
+                box-shadow: -2px 0 16px rgba(110,69,226,0.07);
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0;
+                padding: 80px 30px 30px 30px;
+                transition: right 0.3s;
+                z-index: 1002;
+            }
+            .nav-links.active {
+                right: 0;
+            }
+            .nav-link {
+                width: 100%;
+                padding: 16px 0;
+                font-size: 1.1rem;
+                border-bottom: 1px solid #f0f0f0;
+            }
+        }
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.3rem;
+            }
+            .nav-links {
+                width: 100vw;
+                padding: 70px 15px 15px 15px;
+            }
+        }
+        @media (max-width: 768px) {
+            body {
+                padding-top: 60px;
+            }
+        }
+    </style>
+    <script>
+        // Create multiple butterflies
+        document.addEventListener('DOMContentLoaded', function() {
+            function createButterfly() {
+                const butterfly = document.createElement('div');
+                butterfly.className = 'butterfly';
+                
+                // Random position
+                const startX = -50;
+                const startY = Math.random() * 80 + 10; // 10% to 90% of viewport height
+                
+                // Random size
+                const size = Math.random() * 30 + 20; // 20px to 50px
+                
+                // Random animation duration - made faster
+                const duration = Math.random() * 10 + 15; // 15s to 25s
+                const delay = Math.random() * 20; // 0s to 20s
+                
+                // Apply styles
+                butterfly.style.left = startX + 'px';
+                butterfly.style.top = startY + 'vh';
+                butterfly.style.width = size + 'px';
+                butterfly.style.height = size + 'px';
+                butterfly.style.animation = `floatButterfly ${duration}s ${delay}s infinite`;
+                
+                // Random color
+                const hue = Math.floor(Math.random() * 60) + 240; // Purple/blue range
+                butterfly.style.filter = `hue-rotate(${hue}deg)`;
+                
+                document.body.appendChild(butterfly);
+                
+                // Remove butterfly after animation completes
+                setTimeout(() => {
+                    butterfly.remove();
+                }, (duration + delay) * 1000);
+                
+                // Create next butterfly with random delay - reduced to make more frequent
+                const nextDelay = Math.random() * 3000 + 1000; // 1-4 seconds
+                setTimeout(createButterfly, nextDelay);
+            }
+            
+            // Initial butterflies - increased from 3 to 8
+            for (let i = 0; i < 8; i++) {
+                setTimeout(createButterfly, i * 1000); // Reduced delay between initial butterflies
+            }
+        });
+    </script>
+</head>
+<body>
+    <!-- Header Bar -->
+    <header class="header">
+        <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+            <nav class="navbar" style="display: flex; justify-content: space-between; align-items: center;">
+                <a href="aesthetics.html" class="logo" style="font-size: 2rem; font-weight: 700; color: #6e45e2; font-family: 'Playfair Display', serif; letter-spacing: 2px; text-decoration: none;">Muja Clothing</a>
+                <div class="menu-toggle" id="mobile-menu">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+                <ul class="nav-links" style="display: flex; gap: 30px; align-items: center; list-style: none; margin: 0;">
+                    <li><a href="aesthetics.html" class="nav-link" style="color: #333; font-weight: 500; text-transform: uppercase; font-size: 0.95rem; letter-spacing: 1px; text-decoration: none; padding: 5px 0; position: relative;">Home</a></li>
+                    <li><a href="aesthetics.html#about" class="nav-link" style="color: #333; font-weight: 500; text-transform: uppercase; font-size: 0.95rem; letter-spacing: 1px; text-decoration: none; padding: 5px 0; position: relative;">About</a></li>
+                    <li><a href="aesthetics.html#contact" class="nav-link" style="color: #333; font-weight: 500; text-transform: uppercase; font-size: 0.95rem; letter-spacing: 1px; text-decoration: none; padding: 5px 0; position: relative;">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Page Header -->
+        <header class="page-header">
+            <h1 class="page-title">SHOP ALL</h1>
+            <p>Discover our latest collection</p>
+        </header>
+        
+        <!-- Filter Buttons -->
+        <div class="filter-buttons">
+            <button class="filter-btn active">All</button>
+            <button class="filter-btn">Shirts</button>
+            <button class="filter-btn">T-Shirts</button>
+            <button class="filter-btn">Pants</button>
+            <button class="filter-btn">Hoodies</button>
+        </div>
+        
+        <!-- Products Section -->
+        <section class="products-section">
+            <div class="container">
+                <h2 class="section-title">OUR COLLECTION</h2>
+                
+                <div class="products-grid" id="productsGrid">
+                    <!-- Products will be loaded here by JavaScript -->
+                    <div id="noProducts" style="grid-column: 1 / -1; text-align: center; padding: 50px 0; display: none;">
+                        <p style="font-size: 1.2rem; color: #666; margin-bottom: 20px;">No products available yet.</p>
+                        <a href="admin-login.html" class="btn" style="display: inline-block; padding: 10px 20px; background: #6e45e2; color: white; text-decoration: none; border-radius: 5px;">
+                            Add Products (Admin)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:3000/api/products';
+        const BASE_URL = 'http://localhost:3000';
+
+        // Fetch all products from the server
+        async function fetchProducts() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return await response.json();
+            } catch (error) {
+                console.error("Could not fetch products:", error);
+                return []; // Return empty array on error
+            }
+        }
+        
+        // Get unique categories from products
+        function getUniqueCategories(products) {
+            const categories = ['All'];
+            products.forEach(product => {
+                if (product.category && !categories.includes(product.category)) {
+                    categories.push(product.category);
+                }
+            });
+            return categories;
+        }
+        
+        // Update filter buttons based on available categories
+        function updateFilterButtons(categories) {
+            const filterContainer = document.querySelector('.filter-buttons');
+            if (!filterContainer) return;
+            
+            // Clear existing buttons
+            filterContainer.innerHTML = '';
+            
+            // Get current category from URL
+            const currentCategory = getUrlParameter('category');
+            
+            // Add 'All' button
+            const allButton = document.createElement('a');
+            allButton.href = 'shop-all.html';
+            allButton.className = `filter-btn ${!currentCategory ? 'active' : ''}`;
+            allButton.textContent = 'All';
+            filterContainer.appendChild(allButton);
+            
+            // Add category buttons
+            categories.forEach(category => {
+                // Skip 'all' category since we already added it manually
+                if (category.toLowerCase() === 'all') return;
+                
+                const button = document.createElement('a');
+                button.href = `shop-all.html?category=${category.toLowerCase()}`;
+                button.className = `filter-btn ${currentCategory && currentCategory.toLowerCase() === category.toLowerCase() ? 'active' : ''}`;
+                button.textContent = category.charAt(0).toUpperCase() + category.slice(1);
+                filterContainer.appendChild(button);
+            });
+        }
+        
+        // Render products
+        async function renderProducts(categoryFilter = null) {
+            const products = await fetchProducts();
+            const productsGrid = document.getElementById('productsGrid');
+            const noProducts = document.getElementById('noProducts');
+            
+            // Clear existing products
+            productsGrid.innerHTML = '';
+            
+            let filteredProducts = products;
+            if (categoryFilter && categoryFilter !== 'All') {
+                filteredProducts = products.filter(p => p.category && p.category.toLowerCase() === categoryFilter.toLowerCase());
+            }
+            
+            if (filteredProducts.length === 0) {
+                const noProductsMessage = document.createElement('div');
+                noProductsMessage.id = 'noProducts';
+                noProductsMessage.style = "grid-column: 1 / -1; text-align: center; padding: 50px 0;";
+                noProductsMessage.innerHTML = `
+                    <p style="font-size: 1.2rem; color: #666; margin-bottom: 20px;">
+                        ${categoryFilter && categoryFilter !== 'All' ? `No products found in ${categoryFilter}.` : 'No products available yet.'}
+                    </p>
+                    <a href="admin-login.html" style="display: inline-block; padding: 10px 20px; background: #6e45e2; color: white; text-decoration: none; border-radius: 5px;">
+                        Add Products (Admin)
+                    </a>`;
+                productsGrid.appendChild(noProductsMessage);
+                return;
+            }
+            
+            const productsByCategory = {};
+            filteredProducts.forEach(product => {
+                const category = product.category || 'Uncategorized';
+                if (!productsByCategory[category]) {
+                    productsByCategory[category] = [];
+                }
+                productsByCategory[category].push(product);
+            });
+            
+            // Render products grouped by category if no filter is applied
+            if (!categoryFilter || categoryFilter === 'All') {
+                Object.entries(productsByCategory).forEach(([category, categoryProducts]) => {
+                    const categoryHeader = document.createElement('h2');
+                    categoryHeader.className = 'category-header';
+                    categoryHeader.textContent = category;
+                    productsGrid.appendChild(categoryHeader);
+                    renderProductList(categoryProducts, productsGrid);
+                });
+            } else {
+                renderProductList(filteredProducts, productsGrid);
+            }
+        }
+        
+        function renderProductList(products, grid) {
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                // Note: The image src is now a URL to the backend server
+                const imageUrl = `${BASE_URL}/${product.image}`;
+                productCard.innerHTML = `
+                    <div class="product-image-container">
+                        <img src="${imageUrl}" 
+                             alt="${product.name || 'Product Image'}" 
+                             class="product-image"
+                             onerror="this.onerror=null;this.src='https://via.placeholder.com/300x400?text=Image+Not+Available';"
+                        >
+                        ${product.category ? `<div class="product-badge">${product.category}</div>` : ''}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">${product.name || 'Untitled Product'}</h3>
+                        <div class="product-price">$${(product.price || 0).toFixed(2)}</div>
+                        ${product.description ? `<p class="product-description">${product.description}</p>` : ''}
+                        <a href="product-details.html?id=${product._id}" class="view-details-btn">
+                            VIEW DETAILS
+                        </a>
+                    </div>
+                `;
+                grid.appendChild(productCard);
+            });
+        }
+        
+        // Function to get URL parameter
+        function getUrlParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const allProducts = await fetchProducts();
+                
+                const categories = ['All', ...getUniqueCategories(allProducts)];
+                updateFilterButtons(categories);
+                
+                const categoryParam = getUrlParameter('category');
+                
+                await renderProducts(categoryParam || 'All');
+
+                document.querySelector('.filter-buttons').addEventListener('click', (e) => {
+                    if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON') {
+                        e.preventDefault();
+                        const category = e.target.textContent;
+                        
+                        // Update URL without reloading
+                        const url = new URL(window.location);
+                        if (category === 'All') {
+                            url.searchParams.delete('category');
+                        } else {
+                            url.searchParams.set('category', category.toLowerCase());
+                        }
+                        history.pushState({}, '', url);
+
+                        // Update active button
+                        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                        e.target.classList.add('active');
+
+                        renderProducts(category);
+                    }
+                });
+
+            } catch (error) {
+                console.error('Error initializing page:', error);
+                const productsGrid = document.getElementById('productsGrid');
+                productsGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 50px 0; color: #e74c3c;">
+                        <p style="font-size: 1.2rem; margin-bottom: 10px;">Error loading products. Please try again later.</p>
+                        <p style="font-size: 0.9rem; color: #666;">Is the backend server running?</p>
+                        <button onclick="window.location.reload()" style="margin-top: 10px; padding: 10px 20px; background: #6e45e2; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            Retry
+                        </button>
+                    </div>
+                `;
+            }
+        });
+        
+        // Mobile menu toggle
+        const menuToggle = document.getElementById('mobile-menu');
+        const navLinks = document.querySelector('.nav-links');
+        const bars = document.querySelectorAll('.bar');
+        menuToggle.addEventListener('click', function() {
+            navLinks.classList.toggle('active');
+            menuToggle.classList.toggle('active');
+            document.body.style.overflow = navLinks.classList.contains('active') ? 'hidden' : 'auto';
+            // Animate hamburger to X
+            if (navLinks.classList.contains('active')) {
+                bars[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+                bars[1].style.opacity = '0';
+                bars[2].style.transform = 'rotate(-45deg) translate(7px, -6px)';
+            } else {
+                bars[0].style.transform = 'none';
+                bars[1].style.opacity = '1';
+                bars[2].style.transform = 'none';
+            }
+        });
+        // Close menu on nav link click (mobile)
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 768) {
+                    navLinks.classList.remove('active');
+                    menuToggle.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                    bars[0].style.transform = 'none';
+                    bars[1].style.opacity = '1';
+                    bars[2].style.transform = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
